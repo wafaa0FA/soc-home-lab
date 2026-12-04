@@ -1,0 +1,87 @@
+{
+ "_index": "wazuh-alerts-4.x-2026.12.02",
+ "_id": "lZgtOKIB69vYw8xpz7Im",
+ "_score": null,
+ "_source": {
+  "agent": {
+   "ip": "127.0.0.1",
+   "name": "lab-agent-01",
+   "id": "001"
+  },
+  "manager": {
+   "name": "wazuh.manager"
+  },
+  "data": {
+   "win": {
+    "eventdata": {
+     "subjectLogonId": "0x910e9",
+     "parentProcessName": "C:\\Windows\\System32\\cmd.exe",
+     "subjectDomainName": "LAB-WIN-ENDPOINT",
+     "tokenElevationType": "%%1938",
+     "newProcessId": "0x81f4",
+     "mandatoryLabel": "S-1-16-8192",
+     "newProcessName": "C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe",
+     "targetLogonId": "0x0",
+     "subjectUserSid": "S-1-5-21-0-0-0-1001",
+     "processId": "0x3f34",
+     "commandLine": "\\\"C:\\\\Windows\\\\System32\\\\WindowsPowerShell\\\\v1.0\\\\powershell.exe\\\" -NoProfile -EncodedCommand VwByAGkAdABlAC0ATwB1AHQAcAB1AHQAIAAnAHcAYQB6AHUAaAAtAGwAYQBiAC0AdABlAHMAdAAtAGMAdQBzAHQAbwBtAC0AcgB1AGwAZQAnAA==",
+     "targetUserSid": "S-1-0-0",
+     "subjectUserName": "labuser"
+    },
+    "system": {
+     "eventID": "4688",
+     "keywords": "0x8020000000000000",
+     "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+     "level": "0",
+     "channel": "Security",
+     "opcode": "0",
+     "version": "2",
+     "systemTime": "2026-12-02T19:14:13.4354935Z",
+     "eventRecordID": "759841",
+     "threadID": "608",
+     "computer": "LAB-WIN-ENDPOINT",
+     "task": "13312",
+     "processID": "4",
+     "severityValue": "AUDIT_SUCCESS",
+     "providerName": "Microsoft-Windows-Security-Auditing"
+    }
+   }
+  },
+  "rule": {
+   "firedtimes": 1,
+   "mail": false,
+   "level": 10,
+   "description": "SOC-001 (4688): Encoded PowerShell command",
+   "groups": [
+    "soc_lab",
+    "windows",
+    "security_4688"
+   ],
+   "mitre": {
+    "technique": [
+     "PowerShell"
+    ],
+    "id": [
+     "T1059.001"
+    ],
+    "tactic": [
+     "Execution"
+    ]
+   },
+   "id": "100111"
+  },
+  "decoder": {
+   "name": "windows_eventchannel"
+  },
+  "input": {
+   "type": "log"
+  },
+  "@timestamp": "2026-12-02T19:14:13.473Z",
+  "location": "EventChannel",
+  "id": "1796238853.10023145",
+  "timestamp": "2026-12-02T19:14:13.473+0000"
+ },
+ "sort": [
+  1796238853473
+ ]
+}

@@ -1,0 +1,13 @@
+# Optional: Python lab app container. NOT TESTED in the development environment (Docker unavailable).
+# For a full Wazuh deployment, follow the official single-node Docker guide:
+#   https://documentation.wazuh.com/current/deployment-options/docker/
+services:
+  soc-lab:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "127.0.0.1:8000:8000"   # loopback only
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

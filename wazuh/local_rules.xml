@@ -1,0 +1,83 @@
+<!--
+  SOC Home Lab custom Wazuh rules (IDs 100100-100199), mirroring detections/rules.json.
+  Validated against Wazuh 4.14.11 with wazuh-logtest (see reports/wazuh-validation.md).
+  Install: copy to /var/ossec/etc/rules/local_rules.xml on the manager, then
+  /var/ossec/bin/wazuh-control restart
+-->
+<group name="soc_lab,sysmon,windows,">
+  <rule id="100101" level="10">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)powershell(\.exe)?$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s-(e|enc|encodedcommand)\s+[A-Za-z0-9+/=]{20,}</field>
+    <description>SOC-001: Encoded PowerShell command</description>
+    <mitre><id>T1059.001</id></mitre>
+  </rule>
+
+  <rule id="100102" level="13">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(comsvcs\.dll.*minidump|procdump.*lsass)</field>
+    <description>SOC-002: LSASS memory dump tooling</description>
+    <mitre><id>T1003.001</id></mitre>
+  </rule>
+
+  <rule id="100105" level="7">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.image" type="pcre2">(?i)schtasks(\.exe)?$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)/create</field>
+    <description>SOC-005: Scheduled task created via schtasks</description>
+    <mitre><id>T1053.005</id></mitre>
+  </rule>
+
+  <rule id="100107" level="12">
+    <if_group>sysmon_event1</if_group>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)wevtutil(\.exe)?\s+(cl|clear-log)\b</field>
+    <description>SOC-007: Windows event log cleared via wevtutil</description>
+    <mitre><id>T1070.001</id></mitre>
+  </rule>
+</group>
+
+<!--
+  Variants for native Windows Security event 4688 (process creation with command line).
+  Used when Sysmon is unavailable. They chain from the stock Wazuh rule 67027
+  ("A process was created") and use the 4688 field names (newProcessName, commandLine).
+-->
+<group name="soc_lab,windows,security_4688,">
+  <rule id="100111" level="10">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)powershell(\.exe)?$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)\s-(e|enc|encodedcommand)\s+[A-Za-z0-9+/=]{20,}</field>
+    <description>SOC-001 (4688): Encoded PowerShell command</description>
+    <mitre><id>T1059.001</id></mitre>
+  </rule>
+
+  <rule id="100112" level="13">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)(comsvcs\.dll.*minidump|procdump.*lsass)</field>
+    <description>SOC-002 (4688): LSASS memory dump tooling</description>
+    <mitre><id>T1003.001</id></mitre>
+  </rule>
+
+  <rule id="100115" level="7">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)schtasks(\.exe)?$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)/create</field>
+    <description>SOC-005 (4688): Scheduled task created via schtasks</description>
+    <mitre><id>T1053.005</id></mitre>
+  </rule>
+
+  <rule id="100117" level="12">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)wevtutil(\.exe)?\s+(cl|clear-log)\b</field>
+    <description>SOC-007 (4688): Windows event log cleared via wevtutil</description>
+    <mitre><id>T1070.001</id></mitre>
+  </rule>
+</group>
+
+<group name="soc_lab,syslog,sshd,">
+  <rule id="100103" level="10" frequency="5" timeframe="120">
+    <if_matched_sid>5760</if_matched_sid>
+    <same_srcip />
+    <description>SOC-003: SSH brute force (5 failures / 120s from one IP)</description>
+    <mitre><id>T1110</id></mitre>
+  </rule>
+</group>
